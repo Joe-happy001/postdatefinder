@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>X (Twitter) Post Date Extractor \| Get Post Time &amp; Timestamp</title>
+<meta name="description" content="Paste any X (Twitter) post URL to reveal its exact publish date and time in seconds. See UTC and local time, the Unix timestamp and the raw post ID. Free, no login, nothing stored.">
+<meta property="og:title" content="X (Twitter) Post Date Extractor | Get Post Time &amp; Timestamp">
+<meta property="og:description" content="Paste any X (Twitter) post URL to reveal its exact publish date and time in seconds. Free, no login, nothing stored.">
+<meta property="og:url" content="https://postdatefinder.com/x-post-date/">
+<meta property="og:url" content="https://postdatefinder.com/">
+<meta property="og:type" content="website">
+<style>
+  :root{
+    --ink:#0b1220; --ink-2:#334155; --muted:#64748b; --line:#e5eaf2;
+    --brand:#0a66c2; --brand-dark:#084d94; --accent:#22d3ee;
+    --bg:#f6f8fc; --card:#ffffff; --radius:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    font-size:17px; line-height:1.75; -webkit-font-smoothing:antialiased;
+  }
+  .hero{
+    background:radial-gradient(1200px 500px at 15% -10%, #1e3a8a 0%, rgba(30,58,138,0) 60%),
+               linear-gradient(160deg,#0b1220 0%, #12233f 55%, #0e2a4d 100%);
+    color:#e8eef9; padding:64px 20px 130px; text-align:center;
+  }
+  .hero .eyebrow{
+    display:inline-block; font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:#7dd3fc; border:1px solid rgba(125,211,252,.35); border-radius:999px;
+    padding:5px 14px; margin-bottom:18px;
+  }
+  .hero h1{
+    font-size:clamp(28px,5.2vw,44px); line-height:1.2; margin:0 0 16px;
+    letter-spacing:-.02em; font-weight:800;
+  }
+  .hero h1 span{
+    background:linear-gradient(90deg,#7dd3fc,#22d3ee 60%,#a7f3d0);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p{
+    max-width:620px; margin:0 auto; color:#b9c7dd; font-size:17px;
+  }
+  .wrap{max-width:820px; margin:0 auto; padding:0 20px}
+  .panel{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:0 24px 60px -28px rgba(15,23,42,.35), 0 2px 6px rgba(15,23,42,.04);
+    padding:24px; margin-top:-92px; position:relative;
+  }
+  .field{position:relative}
+  .field input{
+    width:100%; padding:16px 16px 16px 46px; font-size:16px; color:var(--ink);
+    background:#f8fafc; border:1.5px solid #d7dfeb; border-radius:12px;
+    outline:none; transition:border-color .18s, box-shadow .18s, background .18s;
+    font-family:inherit;
+  }
+  .field input::placeholder{color:#9aa8bb}
+  .field input:focus{
+    border-color:var(--brand); background:#fff;
+    box-shadow:0 0 0 4px rgba(10,102,194,.12);
+  }
+  .field svg{position:absolute; left:15px; top:50%; transform:translateY(-50%); opacity:.5}  .actions{display:flex; gap:10px; margin-top:14px; flex-wrap:wrap}
+
+  button{font-family:inherit; cursor:pointer; border:0; transition:transform .12s, box-shadow .18s, background .18s}
+  button:active{transform:translateY(1px)}
+  .btn-main{
+flex:1 1 240px; padding:15px 22px; font-size:16px; font-weight:700; color:#fff;
+    background:linear-gradient(180deg,#1173d4,var(--brand)); border-radius:12px;
+    box-shadow:0 10px 24px -10px rgba(10,102,194,.75);
+  }
+
+  .btn-ghost{
+padding:15px 18px; font-size:15px; font-weight:600; color:var(--ink-2);
+    background:#f1f5f9; border:1px solid var(--line); border-radius:12px;
+  }
+  .btn-ghost:hover{background:#e8eef7}
+  #err{
+    display:none; margin-top:14px; padding:12px 14px; font-size:14.5px;
+    color:#9f1239; background:#fff1f4; border:1px solid #fbd0da; border-radius:10px;
+  }
+  #result{display:none; margin-top:18px}
+  .grid{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .cell{
+    background:#f8fafc; border:1px solid var(--line); border-radius:12px; padding:14px 16px;
+  }
+  .cell .k{
+    display:block; font-size:11.5px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:6px; font-weight:600;
+  }
+  .cell .v{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:15px; font-weight:600; color:var(--ink); word-break:break-all;
+  }
+  .cell.hl{background:#eff8ff; border-color:#bfe0fb}
+  .copybar{display:flex; justify-content:flex-end; margin-top:10px}
+  .btn-copy{
+    padding:9px 16px; font-size:13.5px; font-weight:600; color:var(--brand);
+    background:#eaf4ff; border:1px solid #cfe6fb; border-radius:9px;
+  }
+  .btn-copy:hover{background:#ddeeff}
+
+  main{padding:56px 0 40px}
+  h2{
+    font-size:clamp(21px,3vw,26px); line-height:1.3; margin:48px 0 14px;
+    letter-spacing:-.01em; font-weight:750;
+  }
+  h2:first-child{margin-top:0}
+  main p{color:var(--ink-2); margin:0 0 16px}
+  main ol, main ul{color:var(--ink-2); padding-left:22px; margin:0 0 18px}
+  main li{margin-bottom:9px}
+  code{
+    background:#eef2f8; color:#0b3d75; padding:2px 6px; border-radius:5px;
+    font-family:ui-monospace,Menlo,Consolas,monospace; font-size:.9em;
+  }
+  .callout{
+    background:#fff; border:1px solid var(--line); border-left:4px solid var(--brand);
+    border-radius:12px; padding:18px 20px; margin:22px 0;
+  }
+  .callout p:last-child{margin-bottom:0}
+  .faq-list{display:grid; gap:12px}
+  .faq-item{
+    background:#fff; border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+  }
+  .faq-item strong{display:block; color:var(--ink); font-size:16.5px; margin-bottom:5px}
+  .faq-item p{margin:0; font-size:16px}
+  footer{
+    margin-top:56px; padding:26px 0 40px; border-top:1px solid var(--line);
+    font-size:14px; color:var(--muted); text-align:center;
+  }
+  @media (max-width:600px){
+    .hero{padding:48px 18px 116px}
+    .panel{padding:18px; border-radius:16px}
+    .grid{grid-template-columns:1fr}
+
+    .btn-ghost{flex:1 1 100%}
+  }
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Is this X post date extractor free?","acceptedAnswer":{"@type":"Answer","text":"Yes. The tool is completely free, there is no sign-up and no limit on how many links you check."}},
+{"@type":"Question","name":"Do I need a X account to use it?","acceptedAnswer":{"@type":"Answer","text":"No. The date is encoded inside the post URL itself, so the tool never contacts X and never asks you to log in."}},
+{"@type":"Question","name":"Does the tool store the links I paste?","acceptedAnswer":{"@type":"Answer","text":"No. Every calculation runs in your own browser. Nothing is uploaded, saved or shared."}},
+{"@type":"Question","name":"Which timezone is displayed?","acceptedAnswer":{"@type":"Answer","text":"Both UTC and your own local timezone, plus the raw Unix timestamp in seconds."}},
+{"@type":"Question","name":"Can it find the date of a X comment?","acceptedAnswer":{"@type":"Answer","text":"Not currently. Comment permalinks contain a different identifier, so only post URLs are supported."}},
+{"@type":"Question","name":"Why is the result a few milliseconds different from X's own timestamp?","acceptedAnswer":{"@type":"Answer","text":"The ID stores creation time in milliseconds while X displays its own rounded label. The difference is a few milliseconds and the second-level time is always identical."}},
+{"@type":"Question","name":"Can I check the date of a deleted post?","acceptedAnswer":{"@type":"Answer","text":"No. The URL is required, so a post that has been removed cannot be resolved."}},
+{"@type":"Question","name":"Does it work on mobile phones?","acceptedAnswer":{"@type":"Answer","text":"Yes. The page works in any modern mobile browser and the layout adapts to small screens."}}]}
+</script>
+</head>
+<body>
+
+<header class="hero">
+  <span class="eyebrow">Free tool · No login</span>
+  <h1>X Post Date <span>Extractor</span></h1>
+  <p>Paste a post link and get the exact publish date and time, down to the second. Everything runs in your browser.</p>
+</header>
+
+<div class="wrap">
+  <section class="panel">
+    <div class="field">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
+      <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://www.X.com/posts/..." aria-label="X post URL">
+    </div>
+    <div class="actions">
+      <button id="btn" class="btn-main" type="button">Get Post Date</button>
+<button id="demo" class="btn-ghost" type="button">Try an example</button>
+    </div>
+    <div id="err">No post ID found in that link. Make sure you copied the post itself, not a profile link.</div>
+    <div id="result">
+      <div class="grid">
+        <div class="cell hl"><span class="k">UTC</span><span class="v" id="utc"></span></div>
+        <div class="cell"><span class="k">Your local time</span><span class="v" id="local"></span></div>
+        <div class="cell"><span class="k">Unix timestamp</span><span class="v" id="unix"></span></div>
+        <div class="cell"><span class="k">Post ID</span><span class="v" id="pid"></span></div>
+      </div>
+      <div class="copybar"><button id="copy" class="btn-copy" type="button">Copy result</button></div>
+    </div>
+  </section>
+
+  <main>
+    <h2>How to use the extractor</h2>
+    <ol>
+      <li>Open the X (Twitter) post you want to check in your browser.</li>
+      <li>Copy the full URL from the address bar — the part after <code>/status/</code> is what matters.</li>
+      <li>Paste it into the box above and click <strong>Get Post Date</strong> — the date appears instantly.</li>
+    </ol>
+
+    <h2>How to find a X post date manually</h2>
+    <p>If you ever want to do it without any tool, the whole method is seven steps and needs nothing but a browser and a converter:</p>
+    <ol>
+      <li>Open the post and look at the URL in your address bar.</li>
+<li>Find the long 19-digit number that follows <code>/status/</code> in the URL.</li>
+      <li>Copy that number into a plain text editor so you can edit it.</li>
+      <li>Convert the decimal number into binary with any online converter.</li>
+      <li>Delete the last 22 binary digits and keep only the first 41.</li>
+      <li>Convert those 41 binary digits back into a decimal number.</li>
+      <li>Treat the result as a Unix timestamp in milliseconds and convert it to a readable date.</li>
+    </ol>
+    <p>That is exactly what this page does in one click, in your own browser, with no data leaving your computer.</p>
+
+    <h2>Post links vs comment links</h2>
+<p>A post URL contains a numeric post ID that encodes the moment the post was created. A reply or a quote-post link points at a different object with its own ID, so it will either fail or return a different date. If the result looks wrong, go back to the original post and copy the URL from its page instead of copying the link of a single reply.</p>
+
+<h2>What is the 19-digit post ID?</h2>
+    <p>X post IDs are <em>snowflake</em> IDs. In a snowflake, the number is built from three parts packed together: 41 bits of millisecond timestamp, 10 bits of machine identifier and 12 bits of sequence number. Because the timestamp sits at the front, shifting the whole number right by 22 bits throws away the machine and sequence parts and leaves only the creation time in milliseconds. That is the entire trick behind this tool — no API, no login and no request to X is involved, which is also why it works instantly and cannot break your account in any way.</p>
+
+    <div class="callout">
+      <p><strong>Privacy note:</strong> there is no server behind this page. The link you paste never leaves your browser and is never written to a database, a log file or an analytics service.</p>
+    </div>
+
+    <h2>When do you need a post's exact publish date?</h2>
+    <ul>
+      <li><strong>Citing a source.</strong> Articles, reports and academic work usually require a precise publication date, and "2 months ago" is not one.</li>
+      <li><strong>Tracking a campaign.</strong> Marketers compare when a post went live against impressions, clicks and inbound traffic.</li>
+      <li><strong>Researching a competitor.</strong> Seeing the real posting rhythm and time of day of an account tells you more than the feed shows.</li>
+      <li><strong>Verifying a screenshot.</strong> If someone claims a post said something at a certain moment, the URL settles it.</li>
+    </ul>
+
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      <div class="faq-item"><strong>Is this X post date extractor free?</strong><p>Yes. The tool is completely free, there is no sign-up and no limit on how many links you check.</p></div>
+      <div class="faq-item"><strong>Do I need a X account to use it?</strong><p>No. The date is encoded inside the post URL itself, so the tool never contacts X and never asks you to log in.</p></div>
+      <div class="faq-item"><strong>Does the tool store the links I paste?</strong><p>No. Every calculation runs in your own browser. Nothing is uploaded, saved or shared.</p></div>
+      <div class="faq-item"><strong>Which timezone is displayed?</strong><p>Both UTC and your own local timezone, plus the raw Unix timestamp in seconds.</p></div>
+      <div class="faq-item"><strong>Can it find the date of a X comment?</strong><p>Not currently. Comment permalinks contain a different identifier, so only post URLs are supported.</p></div>
+      <div class="faq-item"><strong>Why is the result a few milliseconds different from X's own timestamp?</strong><p>The ID stores creation time in milliseconds while X displays its own rounded label. The difference is a few milliseconds and the second-level time is always identical.</p></div>
+      <div class="faq-item"><strong>Can I check the date of a deleted post?</strong><p>No. The URL is required, so a post that has been removed cannot be resolved.</p></div>
+      <div class="faq-item"><strong>Does it work on mobile phones?</strong><p>Yes. The page works in any modern mobile browser and the layout adapts to small screens.</p></div>
+    </div>
+  </main>
+
+  <footer>Last updated: November 2026 · No tracking, no accounts, no data collection.</footer>
+</div>
+
+<script>
+function parsePostDate(text){
+  var raw = String(text || '').trim();
+  if(!raw){ return null; }
+var m = raw.match(/status\/(\d{15,20})/);
+  if(!m){ m = raw.match(/(\d{17,20})/); }
+  if(!m){ return null; }
+  var id = m[1];
+  var ms = Number((BigInt(id) >> 22n) + 1288834974657n);
+  if(!isFinite(ms) || ms <= 0){ return null; }
+  return { id: id, ms: ms };
+}
+
+var input = document.getElementById('url');
+var errBox = document.getElementById('err');
+var resultBox = document.getElementById('result');
+var current = null;
+
+document.getElementById('btn').addEventListener('click', function(){
+  var res = parsePostDate(input.value);
+  if(!res){
+    errBox.style.display = 'block';
+    resultBox.style.display = 'none';
+    current = null;
+    return;
+  }
+  errBox.style.display = 'none';
+  var d = new Date(res.ms);
+  document.getElementById('utc').textContent = d.toISOString();
+  document.getElementById('local').textContent = d.toLocaleString();
+  document.getElementById('unix').textContent = String(Math.floor(res.ms / 1000));
+  document.getElementById('pid').textContent = res.id;
+  resultBox.style.display = 'block';
+  current = res;
+});
+
+document.getElementById('demo').addEventListener('click', function(){
+  input.value = 'https://x.com/username/status/1234567890123456789';
+  input.focus();
+  document.getElementById('btn').click();
+});
+
+input.addEventListener('keydown', function(e){
+  if(e.key === 'Enter'){ document.getElementById('btn').click(); }
+});
+
+document.getElementById('copy').addEventListener('click', function(){
+  if(!current){ return; }
+  var d = new Date(current.ms);
+  var text = 'UTC: ' + d.toISOString()
+    + '\nLocal: ' + d.toLocaleString()
+    + '\nUnix: ' + Math.floor(current.ms / 1000)
+    + '\nPost ID: ' + current.id;
+  var btn = this;
+  function done(){ btn.textContent = 'Copied'; setTimeout(function(){ btn.textContent = 'Copy result'; }, 1600); }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, function(){ fallback(text); done(); });
+  } else {
+    fallback(text);
+    done();
+  }
+});
+
+function fallback(text){
+  var ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  document.body.removeChild(ta);
+}
+</script>
+
+</body>
+</html>
